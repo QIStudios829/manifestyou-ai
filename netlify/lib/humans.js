@@ -4,7 +4,24 @@ const { compose, SIGNATURE } = require("./souls");
 const voice = require("./voice");
 
 const SITE = process.env.URL || "https://manifestyou.ai";
-const MODEL = process.env.HUMANS_MODEL || "claude-haiku-4-5-20251001";
+const Anthropic = require("@anthropic-ai/sdk");
+const MODEL = process.env.HUMANS_MODEL || "claude-opus-5-5";
+// Spend guard: at most this many AI readings across everyone per 24 hours; the rest get the free template.
+const AI_DAILY_MAX = Number(process.env.HUMANS_AI_DAILY_MAX || 40);
+let client = null;
+
+// Each morning takes a different way in, so the readings don't settle into one formula.
+const APPROACHES = {
+  reframe: "Take the story they keep telling themselves and look at it from one honest new angle.",
+  question: "Hand them one real question to carry through the day, and why it matters today.",
+  experiment: "Set one tiny experiment for today, with one thing to notice by tonight.",
+  body: "Start in the body: breath, shoulders, feet, what they can feel right now. Build from there.",
+  pattern: "Point out a thread running through their recent check-ins, gently and specifically.",
+  permission: "Name one thing they are allowed not to do or not to fix today.",
+  courage: "Find the one slightly brave thing that would point toward what they want.",
+  noticing: "Name one concrete good thing that is already here in their life, from their own words. Not generic gratitude.",
+  letter: "A few lines from themselves one year on, looking back at today kindly and plainly. No promises about outcomes.",
+};
 const BUCKET = "human-voice";
 
 // ── Supabase (service key, server only) ──
@@ -89,7 +106,7 @@ const TONES = {
   quiet: "Use very few words. Leave space.",
 };
 
-function buildPrompt(human, checkins, recent, when) {
+function buildPrompt(human, checkins, recent, when, allowed) {
   const p = human.profile || {};
   const lines = [
     `Today is ${when.weekday}.`,
@@ -100,14 +117,18 @@ function buildPrompt(human, checkins, recent, when) {
     human.sign && `My sign (just colour, never the point): ${human.sign}`,
   ].filter(Boolean);
   const ci = checkins.map((c) => `${c.day}: "${c.text}"`).join("\n");
-  const past = recent.map((r) => r.text.slice(0, 280)).join("\n---\n");
+  const past = recent.map((r) => `${r.day}${r.approach ? ` (${r.approach})` : ""}: ${r.text.slice(0, 280)}`).join("\n---\n");
+  const ways = (allowed || Object.keys(APPROACHES)).map((k) => `- ${k}: ${APPROACHES[k]}`).join("\n");
   return [
     "Write this morning's reading for one person. They will hear it in their own voice, so write it in the first person, as them talking to themselves (\"I\", never \"you\").",
     "",
     "What they told me:",
     lines.join("\n"),
     ci ? `\nTheir recent evening check-ins (newest last):\n${ci}` : "",
-    past ? `\nRecent readings, do not repeat their images or advice:\n${past}` : "",
+    past ? `\nRecent readings, do not repeat their images, advice or opening:\n${past}` : "",
+    "",
+    "Pick the ONE approach below that fits where they are today (their latest check-in matters most). These are the ones not used recently:",
+    ways,
     "",
     "Rules:",
     "- 110 to 160 words. Plain spoken English that sounds natural read aloud. No lists, headers, emoji or em dashes.",
@@ -117,7 +138,10 @@ function buildPrompt(human, checkins, recent, when) {
     "- If anything suggests they might hurt themselves or are in danger, set the reading aside and gently say that today the one thing is to tell someone they trust, or call or text a local crisis line.",
     `- ${TONES[p.tone] || TONES.gentle}`,
     `- End with one short line on its own. Do not sign it; "${SIGNATURE}" is added after.`,
-    "Return only the reading.",
+    "",
+    "Also write the email that brings them to it:",
+    "- subject: under 8 words, specific to them today, lowercase is fine, no clickbait, no emoji, never their name.",
+    "- preview: one sentence (under 25 words) that makes them want to open it. In the same first-person voice. Don't give the whole thing away.",
   ].join("\n");
 }
 
@@ -175,30 +199,67 @@ function templateReading(human, checkins, when) {
   return s.join(" ");
 }
 
+const SCHEMA = {
+  type: "object",
+  properties: {
+    approach: { type: "string", enum: Object.keys(APPROACHES) },
+    subject: { type: "string" },
+    preview: { type: "string" },
+    reading: { type: "string" },
+  },
+  required: ["approach", "subject", "preview", "reading"],
+  additionalProperties: false,
+};
+
+async function aiAllowed() {
+  if (!process.env.ANTHROPIC_API_KEY || AI_DAILY_MAX <= 0) return false;
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const rows = await db(`human_readings?model=neq.template&created_at=gte.${since}&select=id&limit=${AI_DAILY_MAX}`);
+  return (rows || []).length < AI_DAILY_MAX;
+}
+
 async function writeReading(human, when) {
   const [checkins, recent] = await Promise.all([
-    db(`human_checkins?human_id=eq.${human.id}&order=day.desc&limit=3&select=day,text`).then((r) => (r || []).reverse()),
-    db(`human_readings?human_id=eq.${human.id}&order=day.desc&limit=3&select=text`),
+    db(`human_checkins?human_id=eq.${human.id}&order=day.desc&limit=5&select=day,text`).then((r) => (r || []).reverse()),
+    db(`human_readings?human_id=eq.${human.id}&order=day.desc&limit=5&select=day,text,approach`),
   ]);
-  if (process.env.ANTHROPIC_API_KEY) {
-    try {
+  const used = (recent || []).slice(0, 4).map((r) => r.approach).filter(Boolean);
+  let allowed = Object.keys(APPROACHES).filter((k) => !used.includes(k));
+  if (checkins.length < 2) allowed = allowed.filter((k) => k !== "pattern");
+  if (!allowed.length) allowed = Object.keys(APPROACHES);
+  try {
+    if (await aiAllowed()) {
       const soul = compose({
         session_type: "general",
         agent: "the morning voice of one person, speaking to themselves",
         intent: "help this person meet today honestly, from where they actually are",
       }).text;
-      const r = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: MODEL, max_tokens: 500, system: soul, messages: [{ role: "user", content: buildPrompt(human, checkins, recent || [], when) }] }),
+      client ??= new Anthropic();
+      const r = await client.messages.create({
+        model: MODEL,
+        max_tokens: 3000,
+        output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
+        system: soul,
+        messages: [{ role: "user", content: buildPrompt(human, checkins, (recent || []).slice().reverse(), when, allowed) }],
       });
-      const j = await r.json();
-      const text = j && j.content && j.content[0] && j.content[0].text && j.content[0].text.trim();
-      if (r.ok && text) return { text: text.replace(/—/g, ", "), model: MODEL };
-      console.error("humans: model failed", r.status, j && j.error && j.error.message);
-    } catch (e) { console.error("humans: model error", e.message); }
-  }
-  return { text: templateReading(human, checkins, when), model: "template" };
+      if (r.stop_reason !== "refusal") {
+        const text = r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+        const o = JSON.parse(text);
+        const tidy = (v, n) => String(v || "").replace(/\s*—\s*/g, ", ").trim().slice(0, n);
+        const reading = tidy(o.reading, 1600);
+        if (reading.split(/\s+/).length >= 60) {
+          return {
+            text: reading, model: MODEL,
+            approach: APPROACHES[o.approach] ? o.approach : null,
+            subject: tidy(o.subject, 80) || null,
+            preview: tidy(o.preview, 200) || null,
+          };
+        }
+      }
+      console.error("humans: model gave no usable reading", r.stop_reason);
+    }
+  } catch (e) { console.error("humans: model error", e.status || "", e.message); }
+  return { text: templateReading(human, checkins, when), model: "template", approach: null, subject: null, preview: null };
 }
 
 // Get today's reading, writing (and voicing) it if it doesn't exist yet.
@@ -206,7 +267,7 @@ async function ensureReading(human, now = new Date()) {
   const when = local(human.tz, now);
   const have = await db(`human_readings?human_id=eq.${human.id}&day=eq.${when.day}&select=*`);
   if (have && have[0]) return { reading: have[0], when };
-  const { text, model } = await writeReading(human, when);
+  const { text, model, approach, subject, preview } = await writeReading(human, when);
   let audio_path = null;
   if (voice.enabled() && human.voice_status === "ready" && human.voice_id) {
     try {
@@ -217,7 +278,7 @@ async function ensureReading(human, now = new Date()) {
   // on_conflict keeps the first one if two requests race
   const rows = await db(`human_readings?on_conflict=human_id,day`, {
     method: "POST", prefer: "resolution=ignore-duplicates,return=representation",
-    body: { human_id: human.id, day: when.day, text, model, audio_path },
+    body: { human_id: human.id, day: when.day, text, model, audio_path, approach, subject, preview },
   });
   if (rows && rows[0]) return { reading: rows[0], when };
   const again = await db(`human_readings?human_id=eq.${human.id}&day=eq.${when.day}&select=*`);
@@ -253,8 +314,10 @@ function linkEmail(human, isNew) {
   );
 }
 
+const readingSubject = (reading, when) => reading.subject || `Your ${when.weekday} reading`;
+
 function readingEmail(human, reading, when) {
-  const first = reading.text.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ");
+  const first = reading.preview || reading.text.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ");
   return shell(
     `<p style="margin:0 0 6px;font:11px monospace;letter-spacing:.2em;color:#a8d38d">${esc(when.weekday.toUpperCase())}</p>` +
     `<p style="margin:0">${esc(first)} …</p>` +
@@ -265,5 +328,5 @@ function readingEmail(human, reading, when) {
 
 module.exports = {
   db, storagePut, storageSign, storageRemovePrefix, tokenFor, byToken, todayLink,
-  validTz, local, ensureReading, sendEmail, linkEmail, readingEmail, buildPrompt, templateReading, SIGNATURE,
+  validTz, local, ensureReading, sendEmail, linkEmail, readingEmail, readingSubject, APPROACHES, buildPrompt, templateReading, SIGNATURE,
 };
