@@ -17,6 +17,10 @@
   status = 301
   force = true
 
+[functions."humans-replay"]
+  schedule = "*/5 * * * *"
+  timeout = 26
+
 [functions."humans-morning"]
   schedule = "@hourly"
   timeout = 26

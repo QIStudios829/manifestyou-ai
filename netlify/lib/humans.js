@@ -218,10 +218,13 @@ async function aiAllowed() {
   return (rows || []).length < AI_DAILY_MAX;
 }
 
-async function writeReading(human, when) {
+// opts.asOf (YYYY-MM-DD): write the reading as it would have been that morning (replays).
+// opts.recent: earlier readings to avoid repeating, newest first (defaults to their saved readings).
+async function writeReading(human, when, opts = {}) {
+  const before = opts.asOf ? `&day=lt.${opts.asOf}` : "";
   const [checkins, recent] = await Promise.all([
-    db(`human_checkins?human_id=eq.${human.id}&order=day.desc&limit=5&select=day,text`).then((r) => (r || []).reverse()),
-    db(`human_readings?human_id=eq.${human.id}&order=day.desc&limit=5&select=day,text,approach`),
+    db(`human_checkins?human_id=eq.${human.id}${before}&order=day.desc&limit=5&select=day,text`).then((r) => (r || []).reverse()),
+    opts.recent || db(`human_readings?human_id=eq.${human.id}&order=day.desc&limit=5&select=day,text,approach`),
   ]);
   const used = (recent || []).slice(0, 4).map((r) => r.approach).filter(Boolean);
   let allowed = Object.keys(APPROACHES).filter((k) => !used.includes(k));
@@ -326,7 +329,18 @@ function readingEmail(human, reading, when) {
   );
 }
 
+// A replayed reading, sent in full (the link in normal emails opens today's reading, not this one).
+function replayEmail(reading, label) {
+  const paras = reading.text.split(/\n+/).filter(Boolean).map((t) => `<p style="margin:0 0 14px">${esc(t)}</p>`).join("");
+  return shell(
+    `<p style="margin:0 0 6px;font:11px monospace;letter-spacing:.2em;color:#a8d38d">REPLAY · ${esc(label.toUpperCase())}${reading.approach ? " · " + esc(reading.approach.toUpperCase()) : ""}</p>` +
+    (reading.preview ? `<p style="margin:0 0 18px;font-style:italic;color:#b9b3a4">${esc(reading.preview)}</p>` : "") +
+    paras + `<p style="margin:6px 0 0;color:#a8d38d">${esc(SIGNATURE)}</p>`
+  );
+}
+
 module.exports = {
+  writeReading, replayEmail,
   db, storagePut, storageSign, storageRemovePrefix, tokenFor, byToken, todayLink,
   validTz, local, ensureReading, sendEmail, linkEmail, readingEmail, readingSubject, APPROACHES, buildPrompt, templateReading, SIGNATURE,
 };
