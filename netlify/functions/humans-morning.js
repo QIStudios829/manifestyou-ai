@@ -7,7 +7,7 @@ const BATCH = 5, MAX_PER_RUN = 25, BUDGET_MS = 22000;
 async function one(h, now) {
   const { reading, when } = await H.ensureReading(h, now);
   if (reading.emailed_at || reading.opened_at) return "skip";
-  await H.sendEmail(h.email, `Your ${when.weekday} reading`, H.readingEmail(h, reading, when));
+  await H.sendEmail(h.email, H.readingSubject(reading, when), H.readingEmail(h, reading, when));
   await H.db(`human_readings?id=eq.${reading.id}`, { method: "PATCH", body: { emailed_at: new Date().toISOString() } });
   return "sent";
 }
