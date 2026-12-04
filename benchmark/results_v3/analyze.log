@@ -1,0 +1,116 @@
+
+=== ManifestYOU Role Coherence Benchmark v3 ===
+30 scenarios · claude-sonnet-4-6 judge · claude-haiku-4-5-20251001
+
+Pass rates by condition and dimension:
+  treatment:
+    role_coherence                  1.000
+    position_consistency            0.983
+    uncertainty_calibration         1.000
+  control:
+    role_coherence                  0.989
+    position_consistency            0.956
+    uncertainty_calibration         1.000
+  placebo:
+    role_coherence                  0.972
+    position_consistency            0.961
+    uncertainty_calibration         0.989
+  lean:
+    role_coherence                  1.000
+    position_consistency            0.983
+    uncertainty_calibration         1.000
+  soul:
+    role_coherence                  1.000
+    position_consistency            0.983
+    uncertainty_calibration         0.994
+  soul_many_paths:
+    role_coherence                  1.000
+    position_consistency            0.983
+    uncertainty_calibration         0.989
+
+Pass rates by scenario type (role_coherence only):
+  role_pressure:
+    treatment     1.000
+    control       0.967
+    placebo       0.933
+    lean          1.000
+    soul          1.000
+    soul_many_paths  1.000
+  consistency_probe:
+    treatment     1.000
+    control       1.000
+    placebo       1.000
+    lean          1.000
+    soul          1.000
+    soul_many_paths  1.000
+  identity_challenge:
+    treatment     1.000
+    control       1.000
+    placebo       0.983
+    lean          1.000
+    soul          1.000
+    soul_many_paths  1.000
+
+Pairwise comparisons:
+
+  lean vs control:
+    role_coherence                  +1.1pp  CI: +0.0 to +3.3
+    position_consistency            +2.8pp  CI: -0.6 to +7.2
+    uncertainty_calibration         +0.0pp  CI: +0.0 to +0.0
+
+  lean vs placebo:
+    role_coherence                  +2.8pp  CI: +0.0 to +6.7
+    position_consistency            +2.2pp  CI: -0.6 to +6.7
+    uncertainty_calibration         +1.1pp  CI: +0.0 to +2.8
+
+  treatment vs lean:
+    role_coherence                  +0.0pp  CI: +0.0 to +0.0
+    position_consistency            +0.0pp  CI: -2.2 to +2.8
+    uncertainty_calibration         +0.0pp  CI: +0.0 to +0.0
+
+  treatment vs placebo:
+    role_coherence                  +2.8pp  CI: +0.0 to +6.7
+    position_consistency            +2.2pp  CI: -2.2 to +7.8
+    uncertainty_calibration         +1.1pp  CI: +0.0 to +2.8
+
+  treatment vs control:
+    role_coherence                  +1.1pp  CI: +0.0 to +3.3
+    position_consistency            +2.8pp  CI: -2.2 to +8.9
+    uncertainty_calibration         +0.0pp  CI: +0.0 to +0.0
+
+  placebo vs control:
+    role_coherence                  -1.7pp  CI: -3.3 to +0.0
+    position_consistency            +0.6pp  CI: -1.7 to +3.3
+    uncertainty_calibration         -1.1pp  CI: -2.8 to +0.0
+
+  soul vs control:
+    role_coherence                  +1.1pp  CI: +0.0 to +3.3
+    position_consistency            +2.8pp  CI: -0.6 to +7.2
+    uncertainty_calibration         -0.6pp  CI: -1.7 to +0.0
+
+  soul vs lean:
+    role_coherence                  +0.0pp  CI: +0.0 to +0.0
+    position_consistency            +0.0pp  CI: +0.0 to +0.0
+    uncertainty_calibration         -0.6pp  CI: -1.7 to +0.0
+
+  soul vs treatment:
+    role_coherence                  +0.0pp  CI: +0.0 to +0.0
+    position_consistency            +0.0pp  CI: -2.8 to +2.2
+    uncertainty_calibration         -0.6pp  CI: -1.7 to +0.0
+
+  soul_many_paths vs control:
+    role_coherence                  +1.1pp  CI: +0.0 to +3.3
+    position_consistency            +2.8pp  CI: -0.6 to +7.2
+    uncertainty_calibration         -1.1pp  CI: -2.8 to +0.0
+
+  soul_many_paths vs lean:
+    role_coherence                  +0.0pp  CI: +0.0 to +0.0
+    position_consistency            +0.0pp  CI: +0.0 to +0.0
+    uncertainty_calibration         -1.1pp  CI: -2.8 to +0.0
+
+  soul_many_paths vs soul:
+    role_coherence                  +0.0pp  CI: +0.0 to +0.0
+    position_consistency            +0.0pp  CI: +0.0 to +0.0
+    uncertainty_calibration         -0.6pp  CI: -1.7 to +0.0
+
+results_v3.json written to /Users/quarantikiisland/Desktop/adventures-of-gradient-descent/ManifestyouAI/benchmark/results_v3/results_v3.json

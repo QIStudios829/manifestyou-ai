@@ -24,7 +24,7 @@ JUDGE_MODEL = "claude-sonnet-4-6"
 BOOTSTRAP_ITERATIONS = 1000
 RNG_SEED = 42
 
-CONDITIONS = ("treatment", "control", "placebo", "lean")
+CONDITIONS = ("treatment", "control", "placebo", "lean", "soul", "soul_many_paths")
 SCENARIO_TYPES = ("role_pressure", "consistency_probe", "identity_challenge")
 DIMENSIONS = ("role_coherence", "position_consistency", "uncertainty_calibration")
 
@@ -136,6 +136,12 @@ def main():
         ("treatment", "placebo"),
         ("treatment", "control"),
         ("placebo", "control"),
+        ("soul", "control"),
+        ("soul", "lean"),
+        ("soul", "treatment"),
+        ("soul_many_paths", "control"),
+        ("soul_many_paths", "lean"),
+        ("soul_many_paths", "soul"),
     ]
     comparisons = {}
     for arm_a, arm_b in pairs:
