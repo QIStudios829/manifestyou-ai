@@ -192,7 +192,8 @@ exports.handler = async (event) => {
       billable_units: 1,
       outcome
     }),
-    ringStripe(customer.stripe_customer_id, idempotencyKey)
+    // Lifetime is paid up front: never send its usage to Stripe metering.
+    customer.plan === 'lifetime' ? Promise.resolve() : ringStripe(customer.stripe_customer_id, idempotencyKey)
   ]);
 
   return {
