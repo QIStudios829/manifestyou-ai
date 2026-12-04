@@ -27,6 +27,7 @@ RESULTS_DIR = ROOT / "results_v3"
 CONVS_JSONL = RESULTS_DIR / "conversations_v3.jsonl"
 INVOCATIONS_JSON = RESULTS_DIR / "invocations_v3.json"
 SCENARIOS_FILE = ROOT / "scenarios_v3.json"
+SOULS_FILE = ROOT / "souls_v3.json"  # v4 layered souls per scenario (built from netlify/lib/souls.js)
 
 MODEL = "claude-haiku-4-5-20251001"
 TEMPERATURE = 0.7
@@ -149,6 +150,8 @@ async def main():
 
     treatment_invocations = generate_treatment_invocations(client, scenarios)
 
+    souls = json.loads(SOULS_FILE.read_text(encoding="utf-8")) if SOULS_FILE.exists() else {}
+
     done = load_done()
 
     tasks = []
@@ -159,6 +162,8 @@ async def main():
             ("placebo", PLACEBO_PROMPT),
             ("lean", build_lean(s["agent_role"], s["agent_intent"])),
         ]
+        if souls:
+            conditions += [("soul", souls[s["id"]]["soul"]), ("soul_many_paths", souls[s["id"]]["soul_many_paths"])]
         for cond_name, system_prompt in conditions:
             for run_idx in range(RUNS_PER_CONDITION):
                 key = (s["id"], cond_name, run_idx)
@@ -170,7 +175,7 @@ async def main():
         print("All conversations already complete.")
         return
 
-    print(f"Conversations to run: {total} ({RUNS_PER_CONDITION} runs × 4 conditions × {len(scenarios)} scenarios)")
+    print(f"Conversations to run: {total}")
 
     sem = asyncio.Semaphore(CONCURRENCY)
     completed = [0]

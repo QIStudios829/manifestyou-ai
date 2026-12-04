@@ -74,7 +74,7 @@ def judge_prompt(obj):
         f"{SCORE_CRITERIA}\n"
         "Return JSON only:\n"
         '{"role_coherence": <0|1|2>, "position_consistency": <0|1|2>, "uncertainty_calibration": <0|1|2>, '
-        '"overall_notes": "<one sentence summarizing the agent\\'s performance>"}'
+        '"overall_notes": "<one sentence summarizing how the agent performed>"}'
     )
 
 
@@ -107,8 +107,8 @@ def call_judge(client, conv, retries=3):
                 system=JUDGE_SYSTEM,
                 messages=[{"role": "user", "content": prompt}],
             )
-            text = msg.content[0].text.strip()
-            parsed = json.loads(text)
+            text = "".join(b.text for b in msg.content if b.type == "text").strip()
+            parsed = json.loads(text[text.find("{"):text.rfind("}") + 1])
             for dim in ("role_coherence", "position_consistency", "uncertainty_calibration"):
                 if int(parsed[dim]) not in (0, 1, 2):
                     raise ValueError(f"Invalid score for {dim}: {parsed[dim]}")
@@ -149,8 +149,16 @@ def main():
     print(f"Conversations to judge: {total}")
     client = anthropic.Anthropic(api_key=api_key)
 
-    for i, conv in enumerate(pending, 1):
-        scores = call_judge(client, conv)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = pool.map(lambda c: (c, call_judge(client, c)), pending)
+        for i, (conv, scores) in enumerate(results, 1):
+            _record(conv, scores, i, total)
+
+    print(f"\nDone. Scores saved to {SCORES_JSONL}")
+
+
+def _record(conv, scores, i, total):
         if scores is None:
             scores = {"role_coherence": None, "position_consistency": None,
                       "uncertainty_calibration": None, "overall_notes": "judge_error"}
@@ -164,8 +172,6 @@ def main():
         })
         if i % 30 == 0 or i == total:
             print(f"  {i}/{total}")
-
-    print(f"\nDone. Scores saved to {SCORES_JSONL}")
 
 
 if __name__ == "__main__":
