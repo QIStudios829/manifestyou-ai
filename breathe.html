@@ -385,20 +385,23 @@
     if (!tr.period) return d - tail;
     return tr.start + tr.period * Math.floor((d - tail - tr.start) / tr.period);
   }
-  // when this pass reaches the loop point, fade the other player in over it
+  // when this pass reaches the loop point, fade the other player in over it. Driven by the player's own
+  // timeupdate events (not a long timer), so it survives seeks and background-tab timer throttling.
   function schedule(p) {
-    clearTimeout(A.timer);
-    var d = p.el.duration;
-    if (!d || !isFinite(d)) { A.timer = setTimeout(function () { if (A.playing) schedule(p); }, 1000); return; }
-    var T = loopAt(d);
-    A.timer = setTimeout(function () {
-      if (!A.playing) return;
+    if (A.watch) A.watch.el.removeEventListener('timeupdate', A.watch.fn);
+    var fn = function () {
+      if (!A.playing || A.els[A.cur] !== p) return;
+      var d = p.el.duration; if (!d || !isFinite(d)) return;
+      var T = loopAt(d); if (p.el.currentTime < T) return;
+      p.el.removeEventListener('timeupdate', fn); A.watch = null;
       var i = A.els.indexOf(p), nxt = A.els[1 - i];
       fade(p, 0, XFADE);
       setTimeout(function () { if (A.cur !== i) p.el.pause(); }, XFADE * 1000 + 300);
       // start the next pass at the same point in the cycle the old one has reached, so the cues stay on top of each other
       A.cur = 1 - i; startPass(nxt, XFADE, A.tr.start + Math.max(0, p.el.currentTime - T));
-    }, Math.max(0, (T - p.el.currentTime) * 1000));
+    };
+    A.watch = { el: p.el, fn: fn };
+    p.el.addEventListener('timeupdate', fn);
   }
 
   // keep the drawing on the music's clock (buffering, pauses and timer drift all get absorbed here)
