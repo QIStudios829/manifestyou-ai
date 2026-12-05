@@ -131,16 +131,25 @@ exports.handler = async (event) => {
 
   const session = stripeEvent.data.object;
   const email = session.customer_details?.email || session.customer_email;
-  const stripeCustomerId = session.customer;
+  // One-time payments (the Lifetime payment link) can arrive without a Stripe
+  // customer, so only the email is required.
+  const stripeCustomerId = session.customer || null;
 
-  if (!email || !stripeCustomerId) {
-    return { statusCode: 200, body: 'Missing customer data' };
+  if (!email) {
+    return { statusCode: 200, body: 'Missing customer email' };
   }
+  if (session.payment_status && session.payment_status !== 'paid') {
+    return { statusCode: 200, body: 'Not paid yet' };
+  }
+
+  // mode 'payment' = Lifetime ($149 once). mode 'subscription' = Monthly.
+  // Lifetime keeps the 2,000/month allowance but is never metered.
+  const plan = session.mode === 'payment' ? 'lifetime' : 'monthly';
 
   const customer = await dbInsert('customers', {
     email,
     stripe_customer_id: stripeCustomerId,
-    plan: 'monthly',
+    plan,
     monthly_cap: 2000,
     status: 'active'
   });
