@@ -54,7 +54,7 @@
   <section class="hx-step" data-view="breathe">
     <p class="hx-eyebrow" id="br-day">This morning</p>
     <h1 class="hx-h">Breathe first.</h1>
-    <p class="hx-p">Four slow rounds. In, hold, out, hold. About a minute.</p>
+    <p class="hx-p">Four slow rounds, with music. In, hold, out, hold. About a minute.</p>
     <div class="hx-breath"><div class="hx-orb" id="orb"></div><div class="hx-breath-word" id="bw"></div></div>
     <div class="hx-row"><button class="btn" type="button" id="br-start">Begin</button><button class="hx-link" type="button" id="br-skip">Skip to the reading</button></div>
   </section>
@@ -160,18 +160,56 @@
     }).catch(function () { fail('No connection.', 'Check your signal and try again.'); });
   }
 
-  // ── breathing: 4 rounds of 4·4·4·4 ──
-  var breathing = false;
+  // ── breathing: 4 rounds of 4·4·4·4, paced by the QI box-breathing track ──
+  // The track rings its own cue every 4 s; the first inhale cue is at 7.99 s. The orb follows the
+  // music's clock while it plays, and a plain timer if the music can't load.
+  var BOX = { src: '/assets/audio/qi-box-breathing-432.mp3', start: 7.99, vol: 0.5 };
+  var breathing = false, bm = null;
+  function breathMusic() { // must run inside the tap
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    var el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', ''); el.src = BOX.src + '#t=' + BOX.start;
+    var m = { el: el, ctx: null, g: null, ok: true };
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (C) {
+      try {
+        m.ctx = new C(); m.g = m.ctx.createGain(); m.g.gain.value = 0;
+        m.ctx.createMediaElementSource(el).connect(m.g); m.g.connect(m.ctx.destination);
+        if (m.ctx.state !== 'running') m.ctx.resume();
+        m.g.gain.linearRampToValueAtTime(BOX.vol, m.ctx.currentTime + 1.5);
+      } catch (e) { m.ctx = null; m.g = null; }
+    }
+    if (!m.g) el.volume = BOX.vol;
+    el.addEventListener('error', function () { m.ok = false; });
+    var pr = el.play(); if (pr && pr.catch) pr.catch(function () { m.ok = false; });
+    return m;
+  }
+  function breathMusicStop() {
+    var m = bm; bm = null; if (!m) return;
+    if (m.g) { var t = m.ctx.currentTime; m.g.gain.cancelScheduledValues(t); m.g.gain.setValueAtTime(m.g.gain.value, t); m.g.gain.linearRampToValueAtTime(0, t + 3); }
+    setTimeout(function () { m.el.pause(); if (m.ctx) m.ctx.close(); }, m.g ? 3200 : 0);
+  }
   $('br-start').addEventListener('click', function () {
     if (breathing) return; breathing = true; $('br-start').hidden = true;
-    var orb = $('orb'), bw = $('bw'), phases = [['In', true], ['Hold', true], ['Out', false], ['Hold', false]], k = 0;
+    bm = breathMusic();
+    var m = bm, orb = $('orb'), bw = $('bw'), phases = [['In', true], ['Hold', true], ['Out', false], ['Hold', false]], k = -1;
+    var last = -1, lastNow = performance.now(), giveUp = lastNow + 2500;
     (function tick() {
-      if (k >= 16) { bw.textContent = ''; return showReading(); }
-      var ph = phases[k % 4]; bw.textContent = ph[0] + ' · ' + (Math.floor(k / 4) + 1);
-      orb.classList.toggle('big', ph[1]); k++; setTimeout(tick, 4000);
+      if (bm !== m) return; // skipped
+      var now = performance.now(), el = m.el, ms;
+      if (m.ok && !el.paused && el.currentTime >= BOX.start) ms = (el.currentTime - BOX.start) * 1000; // on the music's clock
+      else if (last < 0 && m.ok && now < giveUp) ms = -1; // waiting for the first cue
+      else ms = Math.max(last, 0) + (now - lastNow); // no music: carry on by the clock from where we were
+      lastNow = now; if (ms >= 0) last = ms;
+      if (ms >= 64000) { bw.textContent = ''; breathMusicStop(); return showReading(); }
+      var n = ms < 0 ? -1 : Math.floor(ms / 4000);
+      if (n !== k && n >= 0) {
+        k = n; var ph = phases[k % 4]; bw.textContent = ph[0] + ' · ' + (Math.floor(k / 4) + 1);
+        orb.classList.toggle('big', ph[1]);
+      }
+      setTimeout(tick, 100);
     })();
   });
-  $('br-skip').addEventListener('click', showReading);
+  $('br-skip').addEventListener('click', function () { breathMusicStop(); showReading(); });
 
   // ── the reading, a sentence at a time ──
   var shown = false;

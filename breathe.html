@@ -89,7 +89,14 @@
     <div class="br-row" data-group="mode">
       <span>Breath</span>
       <button class="br-opt" type="button" data-val="square" aria-pressed="true">Square<small>4 · 4 · 4 · 4</small></button>
-      <button class="br-opt" type="button" data-val="ujjayi" aria-pressed="false">Ujjayi<small>ocean · 4 in · 6 out</small></button>
+      <button class="br-opt" type="button" data-val="ujjayi" aria-pressed="false">Ujjayi<small>ocean · 5½ in · 5½ out</small></button>
+    </div>
+    <div class="br-row" data-group="music">
+      <span>Music</span>
+      <button class="br-opt" type="button" data-val="guided" aria-pressed="true">Guided<small>cues in the music</small></button>
+      <button class="br-opt" type="button" data-val="golden" aria-pressed="false">Golden<small>432 Hz</small></button>
+      <button class="br-opt" type="button" data-val="chakra" aria-pressed="false">Chakra<small>7 min journey</small></button>
+      <button class="br-opt" type="button" data-val="stillness" aria-pressed="false">Stillness<small>the original</small></button>
     </div>
     <div class="br-row" data-group="rounds">
       <span>Rounds</span>
@@ -174,9 +181,9 @@
   var BEAT = (parseFloat(css.getPropertyValue('--dur-breath')) || 4000) / 4; // one count, from the token
   var MODES = {
     square: [['Inhale', 4], ['Hold', 4], ['Exhale', 4], ['Hold', 4]],
-    ujjayi: [['Inhale', 4], ['Exhale', 6]]
+    ujjayi: [['Inhale', 5.5], ['Exhale', 5.5]] // the 11-second cycle of the QI Ujjayi track
   };
-  var state = { mode: 'square', rounds: 4, running: false, started: false, t0: 0, paused: 0, raf: 0, last: null };
+  var state = { mode: 'square', rounds: 4, music: 'guided', running: false, started: false, t0: 0, paused: 0, raf: 0, last: null };
   var $ = function (id) { return document.getElementById(id); };
   var ease = function (x) { return .5 - .5 * Math.cos(Math.PI * x); }; // symmetric sine, matches --ease-breath
 
@@ -272,6 +279,9 @@
   }
 
   function tick(now) {
+    // guided tracks: hold the drawing until the music is actually playing, then keep it locked to the track
+    if (A.waitUntil) { if (now < A.waitUntil) state.t0 = now - state.paused; else A.waitUntil = 0; }
+    lock(Math.max(0, now - state.t0));
     var ms = Math.max(0, now - state.t0);
     if (ms >= cycleLen() * state.rounds) return finish();
     var loc = render(ms), key = loc.round + ':' + loc.i;
@@ -300,12 +310,23 @@
   }
 
 
-  // ── sound: music bed + phase bells in D ──
+  // ── sound: QI 432 Hz music + phase bells ──
   // The track streams through two <audio> elements that crossfade at the loop point. Media elements start
   // playing within a second (no waiting for the whole file) and play on iPhone even with the silent switch on.
-  var SRC = '/assets/audio/stillness-in-d.mp3';
-  var A = { ctx: null, master: null, music: null, on: true, els: [], cur: 0, timer: 0, playing: false, resumable: false };
-  var LOOP_IN = 1.0, XFADE = 7, MUSIC_VOL = 0.38;
+  // Guided tracks carry their own breath cues on a fixed cycle (start = first inhale cue, period = one breath),
+  // so the drawing is locked to the music and the loop point lands on a cycle boundary.
+  var TRACKS = {
+    box:       { src: '/assets/audio/qi-box-breathing-432.mp3', start: 7.99, period: 16, cued: true },
+    ujjayi:    { src: '/assets/audio/qi-ujjayi-breath-432.mp3', start: 11.05, period: 11, cued: true },
+    golden:    { src: '/assets/audio/qi-golden-432.mp3', start: 2.5, period: 0 },
+    chakra:    { src: '/assets/audio/qi-chakra-journey-432.mp3', start: 2.5, period: 0 },
+    stillness: { src: '/assets/audio/stillness-in-d.mp3', start: 1.0, period: 0, tail: 7 }
+  };
+  function pickTrack() {
+    return TRACKS[state.music === 'guided' ? (state.mode === 'square' ? 'box' : 'ujjayi') : state.music];
+  }
+  var A = { ctx: null, master: null, music: null, on: true, els: [], cur: 0, timer: 0, playing: false, resumable: false, tr: null, waitUntil: 0 };
+  var XFADE = 7, MUSIC_VOL = 0.38;
   function quiet(pr) { if (pr && pr.catch) pr.catch(function () {}); }
 
   // must run inside the tap itself
@@ -313,9 +334,12 @@
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     if (A.ctx && A.ctx.state !== 'running') A.ctx.resume();
     if (A.els.length) return;
+    var first = pickTrack();
     for (var i = 0; i < 2; i++) {
-      var el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', ''); el.src = SRC;
-      A.els.push({ el: el, g: null });
+      var el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', '');
+      var p = { el: el, g: null, src: '' };
+      load(p, first);
+      A.els.push(p);
     }
     var C = window.AudioContext || window.webkitAudioContext;
     if (C) {
@@ -341,24 +365,54 @@
     } else { p.el.volume = to * MUSIC_VOL; p.el.muted = !A.on; } // no Web Audio: plain volume
   }
 
-  function startPass(p, secs) {
-    if (p.el.readyState >= 1) { try { p.el.currentTime = LOOP_IN; } catch (e) {} }
+  // point a player at a track; the #t= fragment makes it begin at the first cue even before metadata arrives
+  function load(p, tr) {
+    if (p.src === tr.src) return;
+    p.src = tr.src; p.el.src = tr.src + '#t=' + tr.start;
+  }
+  function startPass(p, secs, at) {
+    var tr = A.tr, pos = at || tr.start;
+    load(p, tr);
+    var seek = function () { try { p.el.currentTime = pos; } catch (e) {} };
+    if (p.el.readyState >= 1) seek(); else p.el.addEventListener('loadedmetadata', seek, { once: true });
     quiet(p.el.play());
     fade(p, 1, secs);
     schedule(p);
   }
-  // when this pass nears its end, fade the other player in over it
+  // where the next pass takes over: on a breath-cycle boundary for guided tracks, well before the fade-out
+  function loopAt(d) {
+    var tr = A.tr, tail = tr.tail || 16;
+    if (!tr.period) return d - tail;
+    return tr.start + tr.period * Math.floor((d - tail - tr.start) / tr.period);
+  }
+  // when this pass reaches the loop point, fade the other player in over it. Driven by the player's own
+  // timeupdate events (not a long timer), so it survives seeks and background-tab timer throttling.
   function schedule(p) {
-    clearTimeout(A.timer);
-    var d = p.el.duration;
-    if (!d || !isFinite(d)) { A.timer = setTimeout(function () { if (A.playing) schedule(p); }, 1000); return; }
-    A.timer = setTimeout(function () {
-      if (!A.playing) return;
+    if (A.watch) A.watch.el.removeEventListener('timeupdate', A.watch.fn);
+    var fn = function () {
+      if (!A.playing || A.els[A.cur] !== p) return;
+      var d = p.el.duration; if (!d || !isFinite(d)) return;
+      var T = loopAt(d); if (p.el.currentTime < T) return;
+      p.el.removeEventListener('timeupdate', fn); A.watch = null;
       var i = A.els.indexOf(p), nxt = A.els[1 - i];
       fade(p, 0, XFADE);
       setTimeout(function () { if (A.cur !== i) p.el.pause(); }, XFADE * 1000 + 300);
-      A.cur = 1 - i; startPass(nxt, XFADE);
-    }, Math.max(0, (d - p.el.currentTime - XFADE) * 1000));
+      // start the next pass at the same point in the cycle the old one has reached, so the cues stay on top of each other
+      A.cur = 1 - i; startPass(nxt, XFADE, A.tr.start + Math.max(0, p.el.currentTime - T));
+    };
+    A.watch = { el: p.el, fn: fn };
+    p.el.addEventListener('timeupdate', fn);
+  }
+
+  // keep the drawing on the music's clock (buffering, pauses and timer drift all get absorbed here)
+  function lock(ms) {
+    var tr = A.tr;
+    if (!tr || !tr.period || !A.playing || A.waitUntil || tr.period * 1000 !== cycleLen()) return;
+    var el = A.els[A.cur].el;
+    if (el.paused || el.seeking || el.readyState < 3 || el.currentTime < tr.start) return;
+    var P = tr.period * 1000, aud = ((el.currentTime - tr.start) * 1000) % P, d = (ms % P) - aud;
+    if (d > P / 2) d -= P; else if (d < -P / 2) d += P;
+    if (Math.abs(d) > 120) state.t0 += d;
   }
 
   function musicStart() {
@@ -366,7 +420,15 @@
     A.playing = true;
     var p = A.els[A.cur];
     if (A.resumable) { quiet(p.el.play()); schedule(p); }
-    else startPass(p, 2.5);
+    else {
+      A.tr = pickTrack();
+      load(A.els[1 - A.cur], A.tr); // the spare buffers the same track, ready for the loop
+      if (A.tr.period) { // hold the drawing until the first cue sounds (or give up waiting after 2.5 s)
+        A.waitUntil = performance.now() + 2500;
+        p.el.addEventListener('playing', function () { A.waitUntil = 0; }, { once: true });
+      }
+      startPass(p, 2.5);
+    }
     A.resumable = false;
   }
   function musicPause() {
@@ -375,17 +437,18 @@
     A.resumable = true;
   }
   function musicStop(fadeOut) {
-    A.playing = false; A.resumable = false; clearTimeout(A.timer);
+    A.playing = false; A.resumable = false; A.waitUntil = 0; clearTimeout(A.timer);
     if (!A.els.length) return;
     A.els.forEach(function (p) { fade(p, 0, fadeOut ? 4 : 0.05); });
     setTimeout(function () { if (!A.playing) A.els.forEach(function (p) { p.el.pause(); }); }, fadeOut ? 4300 : 150);
   }
 
-  // a soft bowl-like bell: a few inharmonic partials with long decay
-  var BELLS = { Inhale: 587.33, Hold: 440.0, Exhale: 293.66 }; // D5, A4, D4
+  // a soft bowl-like bell: a few inharmonic partials with long decay. Tuned to A = 432 like the QI tracks.
+  // Guided tracks ring their own cues, so the page stays quiet over them.
+  var BELLS = { Inhale: 576.65, Hold: 432.0, Exhale: 288.33 }; // D5, A4, D4 at A = 432
   function bell(name) {
-    if (!A.ctx || !A.on) return;
-    var f = BELLS[name] || 440, t = A.ctx.currentTime, quiet = name === 'Hold' ? 0.5 : 1;
+    if (!A.ctx || !A.on || (A.tr && A.tr.cued)) return;
+    var f = BELLS[name] || 432, t = A.ctx.currentTime, quiet = name === 'Hold' ? 0.5 : 1;
     [[1, .22], [2.0, .07], [2.76, .05], [5.4, .02]].forEach(function (p) {
       var o = A.ctx.createOscillator(), g = A.ctx.createGain();
       o.type = 'sine'; o.frequency.value = f * p[0];
