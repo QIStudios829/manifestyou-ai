@@ -16,39 +16,39 @@
     --gold-border: rgba(200,169,126,0.25);
     --surface: var(--graphite);}
 
-  .page { max-width: 640px; margin: 0 auto; padding: 80px 28px 100px; }
+  .page { max-width: 640px; margin:0 auto; padding:var(--s-7) var(--s-5) var(--s-8); }
 
   .eyebrow {
-    font-size: 10px;
+    font-size:var(--step--2);
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--gilt-deep);
-    margin-bottom: 48px;
+    margin-bottom:var(--s-6);
   }
 
   h1 {
     font-family: var(--font-display);
-    font-size: clamp(22px, 4vw, 34px);
+    font-size:var(--step-2);
     font-weight:200;
     color: var(--bone);
     letter-spacing: 0.04em;
     line-height: 1.2;
-    margin-bottom: 12px;
+    margin-bottom:var(--s-3);
   }
 
   .tagline {
-    font-size: 11px;
+    font-size:var(--step--2);
     color: var(--tan);
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    margin-bottom: 52px;
+    margin-bottom:var(--s-6);
   }
 
   p {
-    font-size: 13px;
+    font-size:var(--step--2);
     line-height: 1.9;
     color: var(--ash);
-    margin-bottom: 28px;
+    margin-bottom:var(--s-5);
     font-weight: 300;
   }
 
@@ -56,18 +56,18 @@
     background: var(--surface);
     border: 1px solid var(--gold-border);
     border-radius: 3px;
-    padding: 24px 28px;
-    margin: 36px 0;
+    padding:var(--s-5) var(--s-5);
+    margin:var(--s-6) 0;
   }
   .key-label {
-    font-size: 9px;
+    font-size:var(--step--2);
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--gilt-deep);
-    margin-bottom: 10px;
+    margin-bottom:var(--s-2);
   }
   .key-value {
-    font-size: 14px;
+    font-size:var(--step--2);
     color: var(--bone);
     word-break: break-all;
     letter-spacing: 0.03em;
@@ -75,24 +75,24 @@
   }
 
   .section-label {
-    font-size: 9px;
+    font-size:var(--step--2);
     letter-spacing: 0.25em;
     text-transform: uppercase;
     color: var(--gilt-deep);
-    margin-bottom: 14px;
-    margin-top: 44px;
+    margin-bottom:var(--s-3);
+    margin-top:var(--s-6);
   }
 
   .code-block {
     background: var(--void);
     border: 1px solid rgba(200,169,126,0.1);
     border-radius: 3px;
-    padding: 20px 24px;
-    margin-bottom: 28px;
+    padding:var(--s-4) var(--s-5);
+    margin-bottom:var(--s-5);
     overflow-x: auto;
   }
   .code-block pre {
-    font-size: 12px;
+    font-size:var(--step--2);
     color: var(--ash);
     line-height: 1.8;
     white-space: pre;
@@ -101,40 +101,40 @@
   .code-block pre .hl { color: var(--tan); }
 
   .session-grid {
-    margin: 20px 0 40px;
+    margin:var(--s-4) 0 var(--s-6);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap:var(--s-2);
   }
   .session-row {
     display: flex;
-    gap: 16px;
+    gap:var(--s-4);
     align-items: flex-start;
   }
   .session-tag {
     background: var(--gold-faint);
     color: var(--tan);
-    padding: 3px 12px;
+    padding:3px var(--s-3);
     border-radius: 2px;
-    font-size: 10px;
+    font-size:var(--step--2);
     letter-spacing: 0.12em;
     min-width: 110px;
     text-align: center;
     flex-shrink: 0;
-    margin-top: 1px;
+    margin-top:1px;
     font-weight: 400;
   }
   .session-desc {
-    font-size: 12px;
+    font-size:var(--step--2);
     color: var(--gilt-deep);
     line-height: 1.6;
     font-weight: 300;
   }
 
-  .rule { border: none; border-top: 1px solid rgba(200,169,126,0.12); margin: 52px 0; }
+  .rule { border: none; border-top: 1px solid rgba(200,169,126,0.12); margin:var(--s-6) 0; }
 
   .note {
-    font-size: 12px;
+    font-size:var(--step--2);
     color: var(--gilt-deep);
     line-height: 1.8;
     font-style:normal;
@@ -143,16 +143,16 @@
   }
   .note em { color: var(--gilt-deep); font-style: normal; }
 
-  .cta-wrap { margin-top: 56px; text-align: center; }
+  .cta-wrap { margin-top:var(--s-7); text-align: center; }
   .cta {border:1px solid var(--hair-gilt);
     display: inline-block;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size:var(--step--2);
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color:var(--bone);
     background:transparent;
-    padding: 14px 36px;
+    padding:var(--s-3) var(--s-6);
     border-radius:0;
     text-decoration: none;
     font-weight: 400;
@@ -162,8 +162,8 @@
 
   .back {
     display: block;
-    margin-top: 20px;
-    font-size: 10px;
+    margin-top:var(--s-4);
+    font-size:var(--step--2);
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--ash);
@@ -174,10 +174,10 @@
 
   code {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size:var(--step--2);
     color: var(--ash);
     background: rgba(120,158,120,0.08);
-    padding: 1px 5px;
+    padding:1px var(--s-1);
     border-radius: 2px;
   }
 </style>

@@ -11,13 +11,15 @@
   --font-math:'KaTeX_Main','CMU Serif','Latin Modern Roman',serif; /* Trent's register: Computer Modern, the proof */
   --font-math-it:'KaTeX_Main','CMU Serif','Latin Modern Math',serif;
   --font-tt:'CMU Typewriter Text','Latin Modern Mono','Courier New',monospace; /* LaTeX \\ttfamily for terminal plates */
-  --step--2:clamp(.69rem,.66rem + .15vw,.78rem);
-  --step--1:clamp(.83rem,.79rem + .2vw,.94rem);
-  --step-0:clamp(1rem,.95rem + .25vw,1.13rem);
-  --step-1:clamp(1.25rem,1.1rem + .6vw,1.6rem);
-  --step-2:clamp(1.6rem,1.3rem + 1.4vw,2.6rem);
-  --step-3:clamp(2.2rem,1.6rem + 3vw,4.4rem);
-  --step-4:clamp(3rem,2rem + 6vw,8rem);
+  /* type scale: version A, pure Fibonacci (8 13 21 34 55 89 144). Every size on the site reads from these. */
+  --step--2:13px;  /* labels, captions, buttons */
+  --step--1:13px;
+  --step-0:21px;   /* body: 21 desktop, 18 phone */
+  --step-1:21px;
+  --step-2:34px;   /* H3 */
+  --step-3:55px;   /* H2: 55 desktop, 34 phone */
+  --step-4:89px;   /* H1 / hero: 89 desktop, 55 phone */
+  --lh-body:1.618;
   /* palette: Void / Bone / Gilt + two signals */
   --void:#06070A;      /* ground, a hair bluer than black */
   --graphite:#101218;  /* raised surface */
@@ -35,8 +37,8 @@
   --hair:rgba(237,230,216,.13);
   --hair-strong:rgba(237,230,216,.28);
   --hair-gilt:rgba(217,178,111,.45);
-  /* space (4pt base, golden-ish leaps) */
-  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:40px;--s-7:64px;--s-8:104px;--s-9:168px;
+  /* space: Fibonacci */
+  --s-1:5px;--s-2:8px;--s-3:13px;--s-4:13px;--s-5:21px;--s-6:34px;--s-7:55px;--s-8:89px;--s-9:144px;
   --radius:2px;--radius-pill:999px;
   --grid-cols:12;--grid-gutter:24px;--grid-max:1320px;
   /* motion */
@@ -46,6 +48,7 @@
   --ease-breath:cubic-bezier(.45,0,.55,1);     /* symmetric sine for 4·4·4·4 loops */
   --dur-tick:120ms;--dur-step:240ms;--dur-scene:640ms;--dur-breath:4000ms;
 }
+@media (max-width:767px){:root{--step-0:18px;--step-3:34px;--step-4:55px}}
 @media (prefers-reduced-motion:reduce){:root{--dur-tick:0ms;--dur-step:0ms;--dur-scene:0ms}}
 
 /* Paper mode: Trent's cream + tan + Computer Modern register */

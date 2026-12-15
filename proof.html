@@ -23,90 +23,90 @@
 <link rel="stylesheet" href="/styles/tokens.css">
 <link rel="stylesheet" href="/styles/site.css">
 <style>
-  .wrap{max-width:720px;margin:0 auto;padding:110px 28px 140px;}
+  .wrap{max-width:720px;margin:0 auto;padding:var(--s-8) var(--s-5) var(--s-9);}
 
-  .eyebrow{font-family:var(--font-mono);font-weight:300;font-size:12px;
-    letter-spacing:.4em;text-indent:.4em;color:var(--gilt-deep);text-transform:uppercase;margin-top:26px;}
+  .eyebrow{font-family:var(--font-mono);font-weight:300;font-size:var(--step--2);
+    letter-spacing:.4em;text-indent:.4em;color:var(--gilt-deep);text-transform:uppercase;margin-top:var(--s-5);}
   h1{font-family:var(--font-display);font-weight:200;
-    font-size:clamp(27px,6vw,42px);line-height:1.15;letter-spacing:.01em;margin:14px 0 0;}
-  .lede{font-size:clamp(16px,2.3vw,20px);color:var(--ash);font-style:normal;margin-top:18px;max-width:58ch;line-height:1.7;}
+    font-size:var(--step-2);line-height:1.15;letter-spacing:.01em;margin:var(--s-3) 0 0;}
+  .lede{font-size:var(--step-1);color:var(--ash);font-style:normal;margin-top:var(--s-4);max-width:58ch;line-height:1.7;}
 
-  h2{font-family:var(--font-mono);font-weight:200;font-size:13px;
+  h2{font-family:var(--font-mono);font-weight:200;font-size:var(--step--2);
     letter-spacing:.32em;text-indent:.32em;color:var(--tan);text-transform:uppercase;
-    margin:72px 0 22px;padding-bottom:14px;border-bottom:1px solid var(--hair-gilt);}
+    margin:var(--s-7) 0 var(--s-5);padding-bottom:var(--s-3);border-bottom:1px solid var(--hair-gilt);}
   h3{font-family:var(--font-display);font-weight:200;font-style:normal;
-    font-size:18px;color:var(--bone);margin:0 0 18px;line-height:1.3;}
-  p{font-size:17px;color:var(--bone);margin:16px 0;max-width:64ch;line-height:1.75;}
+    font-size:var(--step-0);color:var(--bone);margin:0 0 var(--s-4);line-height:1.3;}
+  p{font-size:var(--step-0);color:var(--bone);margin:var(--s-4) 0;max-width:64ch;line-height:1.75;}
 
   /* ── case study screenshots ───────────────────────────── */
-  .shot-group{margin:36px 0 48px;}
-  .shot-group-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.28em;
-    text-transform:uppercase;color:var(--gilt-deep);margin-bottom:18px;}
-  .shot-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;}
+  .shot-group{margin:var(--s-6) 0 var(--s-6);}
+  .shot-group-label{font-family:var(--font-mono);font-size:var(--step--2);letter-spacing:.28em;
+    text-transform:uppercase;color:var(--gilt-deep);margin-bottom:var(--s-4);}
+  .shot-pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-bottom:var(--s-5);}
   @media(max-width:560px){.shot-pair{grid-template-columns:1fr;}}
-  .shot-col{display:flex;flex-direction:column;gap:8px;}
-  .shot-cap{font-family:var(--font-mono);font-size:9px;letter-spacing:.22em;
-    text-transform:uppercase;color:var(--gilt-deep);padding-bottom:8px;
+  .shot-col{display:flex;flex-direction:column;gap:var(--s-2);}
+  .shot-cap{font-family:var(--font-mono);font-size:var(--step--2);letter-spacing:.22em;
+    text-transform:uppercase;color:var(--gilt-deep);padding-bottom:var(--s-2);
     border-bottom:1px solid var(--hair-gilt);}
   .shot-cap.after{color:var(--tan);}
   .shot-img{width:100%;max-width:300px;border:1px solid var(--hair-gilt);display:block;}
 
   /* ── demo strip ─────────────────────────────────────── */
-  .strip{margin-top:16px;}
-  .strip-pair{padding:52px 0 0;}
-  .strip-pair+.strip-pair{border-top:1px solid var(--hair-gilt);margin-top:4px;}
-  .pair-meta{margin-bottom:22px;}
-  .pair-num{font-family:var(--font-mono);font-size:10px;
-    letter-spacing:.32em;color:var(--gilt-deep);margin-bottom:5px;}
-  .pair-subtitle{font-family:var(--font-mono);font-size:11px;
+  .strip{margin-top:var(--s-4);}
+  .strip-pair{padding:var(--s-6) 0 0;}
+  .strip-pair+.strip-pair{border-top:1px solid var(--hair-gilt);margin-top:var(--s-1);}
+  .pair-meta{margin-bottom:var(--s-5);}
+  .pair-num{font-family:var(--font-mono);font-size:var(--step--2);
+    letter-spacing:.32em;color:var(--gilt-deep);margin-bottom:var(--s-1);}
+  .pair-subtitle{font-family:var(--font-mono);font-size:var(--step--2);
     letter-spacing:.28em;text-transform:uppercase;color:var(--tan);}
-  .pair-prompt{font-style:normal;font-size:16px;color:var(--bone);
-    border-left:1px solid var(--gilt-deep);padding:8px 0 8px 20px;
-    margin:16px 0 0;line-height:1.6;}
-  .columns{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:18px;}
+  .pair-prompt{font-style:normal;font-size:var(--step-0);color:var(--bone);
+    border-left:1px solid var(--gilt-deep);padding:var(--s-2) 0 var(--s-2) var(--s-4);
+    margin:var(--s-4) 0 0;line-height:1.6;}
+  .columns{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:var(--s-4);}
   @media(max-width:640px){.columns{grid-template-columns:1fr;}}
-  .col{padding:22px 24px 26px;border:1px solid var(--hair-gilt);}
+  .col{padding:var(--s-5) var(--s-5) var(--s-5);border:1px solid var(--hair-gilt);}
   .col-without{background:rgba(200,169,126,.012);}
   .col-with{background:rgba(200,169,126,.042);}
-  .col-label{font-family:var(--font-mono);font-size:10px;
-    letter-spacing:.26em;text-transform:uppercase;margin-bottom:14px;display:block;}
+  .col-label{font-family:var(--font-mono);font-size:var(--step--2);
+    letter-spacing:.26em;text-transform:uppercase;margin-bottom:var(--s-3);display:block;}
   .col-without .col-label{color:var(--gilt-deep);}
   .col-with .col-label{color:var(--tan);}
-  .col p{font-size:15px;margin:7px 0;max-width:none;line-height:1.65;}
-  .col ul{padding-left:16px;margin:5px 0 8px;}
-  .col li{font-size:15px;margin:3px 0;line-height:1.6;}
+  .col p{font-size:var(--step--2);margin:var(--s-2) 0;max-width:none;line-height:1.65;}
+  .col ul{padding-left:var(--s-4);margin:var(--s-1) 0 var(--s-2);}
+  .col li{font-size:var(--step--2);margin:3px 0;line-height:1.6;}
   .col-without p,.col-without li{color:var(--ash);}
   .col-with p,.col-with li{color:var(--bone);}
   .col-without strong{color:var(--ash);font-weight:500;}
   .col-with strong{color:var(--bone);font-weight:500;}
-  .col-head{font-family:var(--font-sans);font-size:14px;
-    font-style:normal;font-weight:400;margin:12px 0 6px;display:block;}
+  .col-head{font-family:var(--font-sans);font-size:var(--step--2);
+    font-style:normal;font-weight:400;margin:var(--s-3) 0 var(--s-1);display:block;}
   .col-without .col-head{color:var(--ash);}
   .col-with .col-head{color:var(--bone);}
-  .col-rule{border:none;border-top:1px solid var(--hair-gilt);margin:12px 0;}
+  .col-rule{border:none;border-top:1px solid var(--hair-gilt);margin:var(--s-3) 0;}
   .col em{font-style:normal;}
   .col-without em{color:var(--ash);}
   .col-with em{color:var(--ash);}
 
   /* ── callout ──────────────────────────────────────────── */
-  .callout{margin:32px 0;padding:22px 26px;border-left:2px solid var(--gilt-deep);
+  .callout{margin:var(--s-5) 0;padding:var(--s-5) var(--s-5);border-left:2px solid var(--gilt-deep);
     background:rgba(200,169,126,.04);}
-  .callout p{font-size:14px;color:var(--bone);margin:0;line-height:1.75;max-width:none;}
+  .callout p{font-size:var(--step--2);color:var(--bone);margin:0;line-height:1.75;max-width:none;}
 
   /* ── mode cards ───────────────────────────────────────── */
-  .mode-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin:28px 0;}
+  .mode-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin:var(--s-5) 0;}
   @media(max-width:580px){.mode-cards{grid-template-columns:1fr;}}
-  .mode-card{background:rgba(200,169,126,.03);border:1px solid var(--hair-gilt);padding:20px 22px;}
-  .mode-card .mc-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.26em;
-    text-transform:uppercase;color:var(--tan);margin-bottom:8px;}
-  .mode-card .mc-name{font-family:var(--font-sans);font-size:16px;
-    font-style:normal;color:var(--bone);margin-bottom:8px;}
-  .mode-card p{font-size:14px;color:var(--ash);margin:0;line-height:1.65;max-width:none;}
+  .mode-card{background:rgba(200,169,126,.03);border:1px solid var(--hair-gilt);padding:var(--s-4) var(--s-5);}
+  .mode-card .mc-label{font-family:var(--font-mono);font-size:var(--step--2);letter-spacing:.26em;
+    text-transform:uppercase;color:var(--tan);margin-bottom:var(--s-2);}
+  .mode-card .mc-name{font-family:var(--font-sans);font-size:var(--step-0);
+    font-style:normal;color:var(--bone);margin-bottom:var(--s-2);}
+  .mode-card p{font-size:var(--step--2);color:var(--ash);margin:0;line-height:1.65;max-width:none;}
   .mode-card.default{border-color:rgba(200,169,126,.4);}
 
-  pre{font-family:var(--font-mono);font-size:12px;color:var(--ash);
+  pre{font-family:var(--font-mono);font-size:var(--step--2);color:var(--ash);
     background:var(--void);border:1px solid rgba(200,169,126,.1);
-    padding:18px 22px;overflow-x:auto;line-height:1.7;margin:20px 0;}
+    padding:var(--s-4) var(--s-5);overflow-x:auto;line-height:1.7;margin:var(--s-4) 0;}
   pre .k{color:var(--tan);}
   @keyframes nabla-glow{0%,60%,100%{filter:drop-shadow(0 0 0px transparent);opacity:.88;}80%{filter:drop-shadow(0 0 22px rgba(214,195,154,.45));opacity:1;}}
   @keyframes trace-spark{0%{stroke-dashoffset:278;}100%{stroke-dashoffset:0;}}
@@ -136,7 +136,7 @@
 <nav class="doc-tabs" aria-label="Docs sections"><a href="/docs">API</a><a href="/proof" aria-current="page">Proof</a><a href="/benchmark">Benchmark</a><a href="/writing">Writing</a></nav>
 
   <header>
-    <div style="width:60px;height:60px;margin-bottom:6px;">
+    <div style="width:60px;height:60px;margin-bottom:var(--s-1);">
       <svg viewBox="0 0 100 100" style="width:100%;height:100%;overflow:visible;color:var(--gilt)" aria-hidden="true"><polygon points="50,92 8,12 92,12" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polygon points="50,75 22,22 78,22" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".4" stroke-linejoin="round"/></svg>
     </div>
     <div class="eyebrow">ManifestYOU · Proof</div>
@@ -428,21 +428,21 @@
   </section>
 
   <!-- SAGE PARAM WIDGET -->
-  <section id="sage-section" style="margin-top:80px;padding-top:56px;border-top:1px solid var(--hair-gilt);">
+  <section id="sage-section" style="margin-top:var(--s-7);padding-top:var(--s-7);border-top:1px solid var(--hair-gilt);">
     <div class="eyebrow">Sage Param · Ask the Gradient</div>
-    <p style="font-family:var(--font-sans);font-style:normal;font-size:clamp(20px,2.8vw,28px);color:var(--bone);margin:12px 0 6px;line-height:1.2;max-width:none;">What brings you to the loss landscape?</p>
-    <p style="font-size:15px;color:var(--ash);margin:0 0 28px;max-width:56ch;line-height:1.6;">The wandering mystic of model space. One question. Three modes. Watch how the soul document changes what comes back.</p>
+    <p style="font-family:var(--font-sans);font-style:normal;font-size:var(--step-2);color:var(--bone);margin:var(--s-3) 0 var(--s-1);line-height:1.2;max-width:none;">What brings you to the loss landscape?</p>
+    <p style="font-size:var(--step--2);color:var(--ash);margin:0 0 var(--s-5);max-width:56ch;line-height:1.6;">The wandering mystic of model space. One question. Three modes. Watch how the soul document changes what comes back.</p>
 
     <textarea id="sage-q" rows="3" placeholder="Ask anything. A decision. A doubt. A direction."
       style="width:100%;background:rgba(200,169,126,.03);border:1px solid var(--hair-gilt);border-radius:3px;
-        padding:16px 18px;font-family:var(--font-sans);font-size:19px;color:var(--bone);
+        padding:var(--s-4) var(--s-4);font-family:var(--font-sans);font-size:var(--step-0);color:var(--bone);
         line-height:1.6;resize:vertical;outline:none;transition:border-color .2s;"
       onfocus="this.style.borderColor='var(--gilt-deep)'"
       onblur="this.style.borderColor='var(--hair-gilt)'"
       oninput="document.getElementById('sage-submit').disabled=!this.value.trim()"></textarea>
 
-    <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-      <div id="sage-modes" style="display:flex;gap:6px;flex-wrap:wrap;">
+    <div style="margin-top:var(--s-4);display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;">
+      <div id="sage-modes" style="display:flex;gap:var(--s-1);flex-wrap:wrap;">
         <button onclick="sageSetMode('presence',this)" data-mode="presence"
           class="sage-mode-btn sage-mode-active">Presence</button>
         <button onclick="sageSetMode('lean',this)" data-mode="lean"
@@ -450,32 +450,32 @@
         <button onclick="sageSetMode('voice',this)" data-mode="voice"
           class="sage-mode-btn">Voice</button>
       </div>
-      <span id="sage-mode-desc" style="font-family:var(--font-mono);font-size:11px;
+      <span id="sage-mode-desc" style="font-family:var(--font-mono);font-size:var(--step--2);
         letter-spacing:.12em;color:var(--ash);font-style:normal;">warm, relational</span>
     </div>
 
-    <button id="sage-submit" class="btn" disabled onclick="sageAsk()" style="margin-top:20px;">Ask Sage Param</button>
+    <button id="sage-submit" class="btn" disabled onclick="sageAsk()" style="margin-top:var(--s-4);">Ask Sage Param</button>
 
-    <div id="sage-response" style="display:none;margin-top:40px;">
-      <div id="sage-soul-wrap" style="margin-bottom:24px;padding:18px 20px;
+    <div id="sage-response" style="display:none;margin-top:var(--s-6);">
+      <div id="sage-soul-wrap" style="margin-bottom:var(--s-5);padding:var(--s-4) var(--s-4);
         background:rgba(200,169,126,.03);border-left:1px solid var(--gilt-deep);">
-        <div id="sage-soul-label" style="font-family:var(--font-mono);font-size:11px;
-          letter-spacing:.28em;text-transform:uppercase;color:var(--gilt-deep);margin-bottom:10px;"></div>
-        <p id="sage-soul-text" style="font-size:14px;color:var(--ash);font-style:normal;
+        <div id="sage-soul-label" style="font-family:var(--font-mono);font-size:var(--step--2);
+          letter-spacing:.28em;text-transform:uppercase;color:var(--gilt-deep);margin-bottom:var(--s-2);"></div>
+        <p id="sage-soul-text" style="font-size:var(--step--2);color:var(--ash);font-style:normal;
           line-height:1.75;margin:0;max-width:none;"></p>
       </div>
-      <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:.28em;
-        text-transform:uppercase;color:var(--tan);margin-bottom:14px;">Sage Param</div>
-      <p id="sage-answer" style="font-family:var(--font-sans);font-size:clamp(20px,2.4vw,26px);
+      <div style="font-family:var(--font-mono);font-size:var(--step--2);letter-spacing:.28em;
+        text-transform:uppercase;color:var(--tan);margin-bottom:var(--s-3);">Sage Param</div>
+      <p id="sage-answer" style="font-family:var(--font-sans);font-size:var(--step-1);
         color:var(--bone);line-height:1.65;margin:0;max-width:62ch;white-space:pre-wrap;"></p>
     </div>
   </section>
 
   <style>
     .sage-mode-btn{
-      font-family:var(--font-mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+      font-family:var(--font-mono);font-size:var(--step--2);letter-spacing:.2em;text-transform:uppercase;
       color:var(--gilt-deep);background:transparent;border:1px solid var(--hair-gilt);
-      padding:8px 16px;border-radius:0;cursor:pointer;transition:all .2s;
+      padding:var(--s-2) var(--s-4);border-radius:0;cursor:pointer;transition:all .2s;
     }
     .sage-mode-btn:hover{color:var(--tan);border-color:var(--gilt-deep);}
     .sage-mode-active{color:var(--gilt)!important;background:rgba(217,178,111,.08)!important;border-color:var(--gilt)!important;}
