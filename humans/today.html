@@ -69,9 +69,9 @@
 
     <div class="hx-section">
       <h3>Tonight</h3>
-      <p class="hx-p" style="margin-bottom:14px">One line: where are you, really? Tomorrow's reading starts there.</p>
+      <p class="hx-p" style="margin-bottom:var(--s-3)">One line: where are you, really? Tomorrow's reading starts there.</p>
       <textarea class="hx-field" id="ci" maxlength="500" placeholder="Tired but okay. Didn't call her. Swam anyway." style="min-height:90px"></textarea>
-      <div class="hx-row" style="margin-top:14px"><button class="btn btn--sm" type="button" id="ci-save">Save tonight's line</button><span class="hx-small" id="ci-msg"></span></div>
+      <div class="hx-row" style="margin-top:var(--s-3)"><button class="btn btn--sm" type="button" id="ci-save">Save tonight's line</button><span class="hx-small" id="ci-msg"></span></div>
     </div>
 
     <div class="hx-section" id="voice-sec" hidden>
@@ -84,15 +84,15 @@
       <div class="hx-card hx-settings">
         <label>Morning email around <select id="st-hour"></select></label>
         <label>Pause mornings <button class="hx-pill" type="button" id="st-pause" aria-pressed="false">Off</button></label>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-          <span style="color:var(--bone);font-size:15px">Delete everything</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);flex-wrap:wrap">
+          <span style="color:var(--bone);font-size:var(--step--2)">Delete everything</span>
           <span><button class="hx-pill hx-danger" type="button" id="st-del">Delete</button></span>
         </div>
         <p class="hx-small" id="st-msg" style="margin:0"></p>
       </div>
     </div>
 
-    <p class="hx-foot">Not therapy, and not a substitute for a person. If you are in danger, contact local emergency services or someone you trust.<br><a href="/breathe" style="color:inherit">Beta Breathing</a> · <a href="/for-humans" style="color:inherit">About</a> · <button class="hx-link" type="button" id="signout" style="font-size:10px">Sign out on this device</button></p>
+    <p class="hx-foot">Not therapy, and not a substitute for a person. If you are in danger, contact local emergency services or someone you trust.<br><a href="/breathe" style="color:inherit">Beta Breathing</a> · <a href="/for-humans" style="color:inherit">About</a> · <button class="hx-link" type="button" id="signout" style="font-size:var(--step--2)">Sign out on this device</button></p>
   </section>
 
   <section class="hx-step" data-view="gone">
@@ -270,8 +270,8 @@
     else body.innerHTML = '<p class="hx-p">Record about a minute of yourself reading the lines below, somewhere quiet. Your mornings will then be read to you in your own voice.</p>';
     body.insertAdjacentHTML('beforeend',
       '<blockquote class="hx-script">' + SCRIPT + '</blockquote>' +
-      '<label class="hx-small" style="display:flex;gap:10px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="vc-consent" style="margin-top:3px"> I am the person in this recording and I agree to it being used to make a voice that only reads my own readings. I can delete it any time.</label>' +
-      '<div class="hx-row" style="margin-top:8px"><div class="hx-rec" id="vc-rec"><span class="hx-rec-dot"></span><button class="btn btn--sm" type="button" id="vc-btn">Record</button><span class="hx-small" id="vc-t"></span></div></div>' +
+      '<label class="hx-small" style="display:flex;gap:var(--s-2);align-items:flex-start;margin:var(--s-3) 0"><input type="checkbox" id="vc-consent" style="margin-top:3px"> I am the person in this recording and I agree to it being used to make a voice that only reads my own readings. I can delete it any time.</label>' +
+      '<div class="hx-row" style="margin-top:var(--s-2)"><div class="hx-rec" id="vc-rec"><span class="hx-rec-dot"></span><button class="btn btn--sm" type="button" id="vc-btn">Record</button><span class="hx-small" id="vc-t"></span></div></div>' +
       '<p class="hx-small" id="vc-msg"></p>');
     var rec = null, chunks = [], t0 = 0, timer = null;
     $('vc-btn').addEventListener('click', function () {
